@@ -48,6 +48,17 @@ void desenharRobo(Texture2D textura, Robo &robo){
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 }
 
+void moverRobo(Robo &robo, int dl, int dc){
+    int novaLinha = robo.linha + dl;
+    int novaColuna = robo.coluna+ dc;
+
+    if(novaLinha < 0 || novaColuna < 0 || novaLinha > LINHAS || 
+        novaColuna > COLUNAS || mapa[novaLinha][novaColuna] == PAREDE) return;
+
+    robo.coluna = novaColuna;
+    robo.linha = novaLinha;
+}
+
 int main(){
     Robo steve = {1, 1, 100, 3, 0};
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO, "Desafio");
@@ -59,7 +70,18 @@ int main(){
     texturas[SAIDA]  = LoadTexture("blocks/nether_portal.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
+
+    bool venceu = false;
     while(!WindowShouldClose()){
+        if(!venceu){
+            if(IsKeyPressed(KEY_DOWN)) moverRobo(steve, 1, 0);
+            if(IsKeyPressed(KEY_UP)) moverRobo(steve, -1, 0);
+            if(IsKeyPressed(KEY_LEFT)) moverRobo(steve, 0, -1);
+            if(IsKeyPressed(KEY_RIGHT)) moverRobo(steve, 0, 1);
+
+            if(mapa[steve.linha][steve.coluna] == SAIDA) venceu = true;
+        }
+
         BeginDrawing();
         ClearBackground(RAYWHITE);
         desenharMapa(texturas);
