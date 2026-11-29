@@ -86,6 +86,16 @@ int main(){
         ClearBackground(RAYWHITE);
         desenharMapa(texturas);
         desenharRobo(texturaRobo, steve);
+        if(venceu){
+            DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
+            string msg = "VOCE VENCEU!";
+            int fonte = 40;
+            int tamanhoTexto = MeasureText(msg.c_str(), fonte);
+            int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
+            int y = (LINHAS * TAMANHO - fonte) / 2;
+
+            DrawText(msg.c_str(), x, y, fonte, YELLOW);
+        }
         EndDrawing();
     }
     for (int i = 0; i < NUM_TIPOS; i++)
