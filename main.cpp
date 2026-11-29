@@ -37,7 +37,7 @@ void desenharMapa(Texture2D texturas[]){
 
             Texture2D tex = texturas[tipo];
             Rectangle origem = {0, 0, (float)tex.width, (float)tex.height};
-            Rectangle destino = {(float)i * TAMANHO, (float)j * TAMANHO, TAMANHO, TAMANHO};
+            Rectangle destino = {(float)j * TAMANHO, (float)i * TAMANHO, TAMANHO, TAMANHO};
             DrawTexturePro(tex, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 
         } 
@@ -45,7 +45,7 @@ void desenharMapa(Texture2D texturas[]){
 }
 
 int main(){
-    InitWindow(LINHAS * TAMANHO, COLUNAS * TAMANHO, "Desafio");
+    InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO, "Desafio");
     SetTargetFPS(60);
     Texture2D texturas[NUM_TIPOS] = {0};
     while(!WindowShouldClose()){
@@ -55,7 +55,7 @@ int main(){
         EndDrawing();
     }
     for (int i = 0; i < NUM_TIPOS; i++)
-        if (texturas[i].id != 0) UnloadTexture(texturas[i]);
+        UnloadTexture(texturas[i]);
     CloseWindow();
     return 0;
 
