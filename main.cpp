@@ -42,21 +42,33 @@ void desenharMapa(Texture2D texturas[]){
     }
 }
 
+void desenharRobo(Texture2D textura, Robo &robo){
+    Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
+    Rectangle destino = {(float)robo.coluna * TAMANHO, (float)robo.linha * TAMANHO, TAMANHO, TAMANHO};
+    DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+}
+
 int main(){
+    Robo steve = {1, 1, 100, 3, 0};
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO, "Desafio");
     SetTargetFPS(60);
+
     Texture2D texturas[NUM_TIPOS] = {0};
     texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
     texturas[GRAMA]  = LoadTexture("blocks/dirt.png");
     texturas[SAIDA]  = LoadTexture("blocks/nether_portal.png");
+
+    Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     while(!WindowShouldClose()){
         BeginDrawing();
         ClearBackground(RAYWHITE);
         desenharMapa(texturas);
+        desenharRobo(texturaRobo, steve);
         EndDrawing();
     }
     for (int i = 0; i < NUM_TIPOS; i++)
         UnloadTexture(texturas[i]);
+    UnloadTexture(texturaRobo);
     CloseWindow();
     return 0;
 
