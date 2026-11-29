@@ -29,8 +29,6 @@ int mapa[LINHAS][COLUNAS] = {
 };
 
 void desenharMapa(Texture2D texturas[]){
-    texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
-    texturas[GRAMA]  = LoadTexture("blocks/dirt.png");
     for(int i = 0; i < LINHAS; i++){
         for(int j = 0; j < COLUNAS; j++){
             int tipo = mapa[i][j];
@@ -48,6 +46,8 @@ int main(){
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO, "Desafio");
     SetTargetFPS(60);
     Texture2D texturas[NUM_TIPOS] = {0};
+    texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
+    texturas[GRAMA]  = LoadTexture("blocks/dirt.png");
     while(!WindowShouldClose()){
         BeginDrawing();
         ClearBackground(RAYWHITE);
