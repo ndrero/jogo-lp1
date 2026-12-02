@@ -1,6 +1,8 @@
 # include <string>
 # include <iostream>
 # include "raylib.h"
+#include <fstream>
+#include <vector>
 using namespace std;
 
 enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, NUM_TIPOS };
@@ -12,6 +14,23 @@ struct Robo {
     int vidas; 
     int pontos; 
 };
+
+vector<string> exibirRegras(const string &a){
+    vector<string> linhas;
+    ifstream arquivo(a);
+
+    if(!arquivo.is_open()){
+        linhas.push_back("Nao foi possivel abrir " + a);
+        return linhas;
+    }
+
+    string linha; 
+    while (getline(arquivo, linha)){
+        linhas.push_back(linha);
+
+    }
+    return linhas;
+}
 
 const int LINHAS = 8; 
 const int COLUNAS = 10;
@@ -48,6 +67,12 @@ void desenharRobo(Texture2D textura, Robo &robo){
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 }
 
+void drawTextNegrito(const char *texto, int x, int y, int tamanho, Color cor){
+    DrawText(texto, x, y, tamanho, cor);
+    DrawText(texto, x + 1, y, tamanho, cor);
+    DrawText(texto, x, y + 1, tamanho, cor);
+}
+
 void moverRobo(Robo &robo, int dl, int dc){
     int novaLinha = robo.linha + dl;
     int novaColuna = robo.coluna+ dc;
@@ -60,6 +85,9 @@ void moverRobo(Robo &robo, int dl, int dc){
 }
 
 int main(){
+
+    vector<string> regras = exibirRegras("regras.txt");
+
     Robo steve = {1, 1, 100, 3, 0};
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO, "Desafio");
     SetTargetFPS(60);
@@ -72,8 +100,11 @@ int main(){
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
 
     bool venceu = false;
+    bool mostrandoRegras = true;
     while(!WindowShouldClose()){
-        if(!venceu){
+        if(mostrandoRegras){
+            if(GetKeyPressed() != 0) mostrandoRegras = false;
+        } else if(!venceu){
             if(IsKeyPressed(KEY_DOWN)) moverRobo(steve, 1, 0);
             if(IsKeyPressed(KEY_UP)) moverRobo(steve, -1, 0);
             if(IsKeyPressed(KEY_LEFT)) moverRobo(steve, 0, -1);
@@ -84,17 +115,36 @@ int main(){
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
-        desenharMapa(texturas);
-        desenharRobo(texturaRobo, steve);
-        if(venceu){
-            DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
-            string msg = "VOCE VENCEU!";
-            int fonte = 40;
-            int tamanhoTexto = MeasureText(msg.c_str(), fonte);
-            int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
-            int y = (LINHAS * TAMANHO - fonte) / 2;
 
-            DrawText(msg.c_str(), x, y, fonte, YELLOW);
+        if(mostrandoRegras){
+            for(int i = 0; i < LINHAS; i++){
+                for(int j = 0; j < COLUNAS; j++){
+                    Texture2D tex = texturas[GRAMA];
+                    Rectangle origem = {0, 0, (float)tex.width, (float)tex.height};
+                    Rectangle destino = {(float)j * TAMANHO, (float)i * TAMANHO, TAMANHO, TAMANHO};
+                    DrawTexturePro(tex, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+                }
+            }
+            DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.55f));
+
+            DrawText("RoboLab: Desafio de Sobrevivencia", 20, 15, 22, YELLOW);
+            for(int i = 1; i < (int)regras.size(); i++){
+                DrawText(regras[i].c_str(), 20, 15 + i * 26, 18, WHITE);
+            }
+            DrawText("Pressione qualquer tecla para comecar", 20, LINHAS * TAMANHO - 30, 16, YELLOW);
+        } else {
+            desenharMapa(texturas);
+            desenharRobo(texturaRobo, steve);
+            if(venceu){
+                DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
+                string msg = "VOCE VENCEU!";
+                int fonte = 40;
+                int tamanhoTexto = MeasureText(msg.c_str(), fonte);
+                int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
+                int y = (LINHAS * TAMANHO - fonte) / 2;
+
+                DrawText(msg.c_str(), x, y, fonte, YELLOW);
+            }
         }
         EndDrawing();
     }

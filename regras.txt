@@ -1,0 +1,9 @@
+Desafio de Sobrevivencia
+Robo inicia com 3 vidas e 100 de energia.
+Use as setas do teclado para se mover 
+um bloco por vez.
+Nao e possivel atravessar paredes.
+Campo eletrico retira energia ao entrar.
+Estacao de energia recarrega energia (uso unico).
+Energia zerada custa uma vida e reinicia a fase.
+Alcance a saida para vencer a fase.
