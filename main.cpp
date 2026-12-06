@@ -31,7 +31,7 @@ string exibirRegras(const string &a){
 
     string linha; 
     while (getline(arquivo, linha)){
-        linhas += linha + "\n";
+        linhas += linha + "\n\n";
 
     }
     return linhas;
@@ -148,7 +148,7 @@ int main(){
         BeginDrawing();
         ClearBackground(RAYWHITE);
         if(mostrandoRegras){
-            for(int i = 0; i < LINHAS; i++){
+            for(int i = 0; i < LINHAS + ALTURA_HUD; i++){
                 for(int j = 0; j < COLUNAS; j++){
                     Texture2D tex = texturas[GRAMA];
                     Rectangle origem = {0, 0, (float)tex.width, (float)tex.height};
@@ -156,11 +156,11 @@ int main(){
                     DrawTexturePro(tex, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
                 }
             }
-            DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.55f));
+            DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, Fade(BLACK, 0.55f));
 
-            DrawText("RoboLab: Desafio de Sobrevivencia", 20, 15, 22, YELLOW);
-            DrawText(regras.c_str(), 20, 40, 18, WHITE);
-            DrawText("Pressione qualquer tecla para comecar", 20, LINHAS * TAMANHO - 30, 16, YELLOW);
+            DrawText("RoboLab: Desafio de Sobrevivencia", 20, 20, 24, YELLOW);
+            DrawText(regras.c_str(), 20, 60, 18, WHITE);
+            DrawText("Pressione qualquer tecla para comecar", 20, LINHAS * TAMANHO + 15, 24, YELLOW);
         } else {
             desenharMapa(texturas);
             desenharHUD(steve.energia);
