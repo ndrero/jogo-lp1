@@ -40,6 +40,7 @@ string exibirRegras(const string &a){
 const int LINHAS = 8; 
 const int COLUNAS = 10;
 const int TAMANHO = 50; 
+const int ALTURA_HUD = 60;
 
 int mapa[LINHAS][COLUNAS] = {
     {1,1,1,1,1,1,1,1,1,1},
@@ -146,8 +147,45 @@ void moverRobo(Robo &robo, int dl, int dc){
     robo.linha = novaLinha;
 }
 
+void mensagemVitoria(){
+    DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
+    string msg = "VOCE VENCEU!";
+    int fonte = 40;
+    int tamanhoTexto = MeasureText(msg.c_str(), fonte);
+    int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
+    int y = (LINHAS * TAMANHO - fonte) / 2;
+
+    DrawText(msg.c_str(), x, y, fonte, YELLOW);
+}
+
+void mensagemDerrota(){
+    DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
+    string msg = "VOCE PERDEU!";
+    int fonte = 40;
+    int tamanhoTexto = MeasureText(msg.c_str(), fonte);
+    int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
+    int y = (LINHAS * TAMANHO - fonte) / 2;
+
+    DrawText(msg.c_str(), x, y, fonte, RED);
+}
+
+void mensagemRegras(Texture2D texturas[], string regras){
+    for(int i = 0; i < LINHAS + ALTURA_HUD; i++){
+        for(int j = 0; j < COLUNAS; j++){
+            Texture2D tex = texturas[GRAMA];
+            Rectangle origem = {0, 0, (float)tex.width, (float)tex.height};
+            Rectangle destino = {(float)j * TAMANHO, (float)i * TAMANHO, TAMANHO, TAMANHO};
+            DrawTexturePro(tex, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+        }
+    }
+    DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, Fade(BLACK, 0.55f));
+
+    DrawText("RoboLab: Desafio de Sobrevivencia", 20, 20, 24, YELLOW);
+    DrawText(regras.c_str(), 20, 60, 18, WHITE);
+    DrawText("Pressione qualquer tecla para comecar", 20, LINHAS * TAMANHO + 15, 24, YELLOW);
+}
+
 int main(){
-    const int ALTURA_HUD = 60;
     string regras = exibirRegras("regras.txt");
 
     Robo steve = {1, 1, 100, 3, 0};
@@ -188,45 +226,15 @@ int main(){
         BeginDrawing();
         ClearBackground(RAYWHITE);
         if(mostrandoRegras){
-            for(int i = 0; i < LINHAS + ALTURA_HUD; i++){
-                for(int j = 0; j < COLUNAS; j++){
-                    Texture2D tex = texturas[GRAMA];
-                    Rectangle origem = {0, 0, (float)tex.width, (float)tex.height};
-                    Rectangle destino = {(float)j * TAMANHO, (float)i * TAMANHO, TAMANHO, TAMANHO};
-                    DrawTexturePro(tex, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
-                }
-            }
-            DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, Fade(BLACK, 0.55f));
-
-            DrawText("RoboLab: Desafio de Sobrevivencia", 20, 20, 24, YELLOW);
-            DrawText(regras.c_str(), 20, 60, 18, WHITE);
-            DrawText("Pressione qualquer tecla para comecar", 20, LINHAS * TAMANHO + 15, 24, YELLOW);
+            mensagemRegras(texturas, regras);
         } else {
             desenharMapa(texturas);
             desenharHUD(steve.energia);
             desenharVidas(texturaCoracao, steve.vidas);
             desenharCampo(texturaCampo, esqueleto);
             desenharRobo(texturaRobo, steve);
-            if(venceu){
-                DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
-                string msg = "VOCE VENCEU!";
-                int fonte = 40;
-                int tamanhoTexto = MeasureText(msg.c_str(), fonte);
-                int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
-                int y = (LINHAS * TAMANHO - fonte) / 2;
-
-                DrawText(msg.c_str(), x, y, fonte, YELLOW);
-            }
-            if(perdeu){
-                DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
-                string msg = "VOCE PERDEU!";
-                int fonte = 40;
-                int tamanhoTexto = MeasureText(msg.c_str(), fonte);
-                int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
-                int y = (LINHAS * TAMANHO - fonte) / 2;
-
-                DrawText(msg.c_str(), x, y, fonte, RED);
-            }
+            if(venceu) mensagemVitoria();
+            if(perdeu) mensagemDerrota();
         }
         EndDrawing();
     }
