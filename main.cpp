@@ -15,6 +15,11 @@ struct Robo {
     int pontos; 
 };
 
+struct Campo {
+    int linha;
+    int coluna;
+};
+
 string exibirRegras(const string &a){
     string linhas;
     ifstream arquivo(a);
@@ -73,6 +78,12 @@ void drawTextNegrito(const char *texto, int x, int y, int tamanho, Color cor){
     DrawText(texto, x, y + 1, tamanho, cor);
 }
 
+void desenharCampo(Texture2D textura, Campo &campo){
+    Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
+    Rectangle destino = {(float)campo.coluna * TAMANHO, (float)campo.linha * TAMANHO, TAMANHO, TAMANHO};
+    DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+};
+
 void moverRobo(Robo &robo, int dl, int dc){
     int novaLinha = robo.linha + dl;
     int novaColuna = robo.coluna+ dc;
@@ -98,6 +109,7 @@ int main(){
     texturas[SAIDA]  = LoadTexture("blocks/nether_portal.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
+    Texture2D texturaCampo = LoadTexture("blocks/skeleton.png");
 
     bool venceu = false;
     bool mostrandoRegras = true;
