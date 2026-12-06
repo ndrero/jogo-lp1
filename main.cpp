@@ -82,7 +82,7 @@ void desenharHUD(int energia){
     DrawRectangle(140, y, 300, 20, LIGHTGRAY);
     DrawRectangle(140, y, 300 * energia / 100, 20, GREEN);
     DrawRectangleLines(140, y, 300, 20, BLACK);
-    DrawText(TextFormat("Energia: %d", energia, "%"), 10, y, 20, BLACK);
+    DrawText(TextFormat("Energia: %d%%", energia), 10, y, 20, BLACK);
 }
 
 void desenharRobo(Texture2D textura, Robo &robo){
@@ -131,8 +131,8 @@ void moverRobo(Robo &robo, int dl, int dc){
     int novaLinha = robo.linha + dl;
     int novaColuna = robo.coluna+ dc;
 
-    if(novaLinha < 0 || novaColuna < 0 || novaLinha > LINHAS || 
-        novaColuna > COLUNAS || mapa[novaLinha][novaColuna] == PAREDE) return;
+    if(novaLinha < 0 || novaColuna < 0 || novaLinha >= LINHAS || 
+        novaColuna >= COLUNAS || mapa[novaLinha][novaColuna] == PAREDE) return;
 
     robo.coluna = novaColuna;
     robo.linha = novaLinha;
@@ -145,13 +145,13 @@ int main(){
     Robo steve = {1, 1, 100, 3, 0};
 
     Campo esqueleto;
+    InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
+    SetTargetFPS(60);
+
     do {
         esqueleto.coluna = GetRandomValue(0, COLUNAS - 1);
         esqueleto.linha = GetRandomValue(0, LINHAS - 1);
-    } while (mapa[esqueleto.linha][esqueleto.coluna] == GRAMA);
-
-    InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
-    SetTargetFPS(60);
+    } while (mapa[esqueleto.linha][esqueleto.coluna] != GRAMA);
 
     Texture2D texturas[NUM_TIPOS] = {0};
     texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
@@ -168,15 +168,13 @@ int main(){
         if(mostrandoRegras){
             if(GetKeyPressed() != 0) mostrandoRegras = false;
         } else if(!venceu){
-            if(IsKeyPressed(KEY_DOWN)) moverRobo(steve, 1, 0);
-            if(IsKeyPressed(KEY_UP)) moverRobo(steve, -1, 0);
-            if(IsKeyPressed(KEY_LEFT)) moverRobo(steve, 0, -1);
-            if(IsKeyPressed(KEY_RIGHT)) moverRobo(steve, 0, 1);
+            if(IsKeyPressed(KEY_DOWN)) { moverRobo(steve, 1, 0); verificarDano(steve, esqueleto); }
+            if(IsKeyPressed(KEY_UP)) { moverRobo(steve, -1, 0); verificarDano(steve, esqueleto); }
+            if(IsKeyPressed(KEY_LEFT)) { moverRobo(steve, 0, -1); verificarDano(steve, esqueleto); }
+            if(IsKeyPressed(KEY_RIGHT)) { moverRobo(steve, 0, 1); verificarDano(steve, esqueleto); }
 
             if(mapa[steve.linha][steve.coluna] == SAIDA) venceu = true;
         }
-
-        if(mapa[steve.linha][steve.coluna] == mapa[esqueleto.linha][esqueleto.coluna]) steve.energia--;
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
@@ -198,8 +196,8 @@ int main(){
             desenharMapa(texturas);
             desenharHUD(steve.energia);
             desenharVidas(texturaCoracao, steve.vidas);
-            desenharRobo(texturaRobo, steve);
             desenharCampo(texturaCampo, esqueleto);
+            desenharRobo(texturaRobo, steve);
             if(venceu){
                 DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
                 string msg = "VOCE VENCEU!";
@@ -216,6 +214,8 @@ int main(){
     for (int i = 0; i < NUM_TIPOS; i++)
         UnloadTexture(texturas[i]);
     UnloadTexture(texturaRobo);
+    UnloadTexture(texturaCampo);
+    UnloadTexture(texturaCoracao);
     CloseWindow();
     return 0;
 
