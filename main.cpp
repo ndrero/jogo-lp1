@@ -15,18 +15,18 @@ struct Robo {
     int pontos; 
 };
 
-vector<string> exibirRegras(const string &a){
-    vector<string> linhas;
+string exibirRegras(const string &a){
+    string linhas;
     ifstream arquivo(a);
 
     if(!arquivo.is_open()){
-        linhas.push_back("Nao foi possivel abrir " + a);
+        cout << ("Nao foi possivel abrir " + a);
         return linhas;
     }
 
     string linha; 
     while (getline(arquivo, linha)){
-        linhas.push_back(linha);
+        linhas += linha + "\n";
 
     }
     return linhas;
@@ -86,7 +86,7 @@ void moverRobo(Robo &robo, int dl, int dc){
 
 int main(){
 
-    vector<string> regras = exibirRegras("regras.txt");
+    string regras = exibirRegras("regras.txt");
 
     Robo steve = {1, 1, 100, 3, 0};
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO, "Desafio");
@@ -128,9 +128,7 @@ int main(){
             DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.55f));
 
             DrawText("RoboLab: Desafio de Sobrevivencia", 20, 15, 22, YELLOW);
-            for(int i = 1; i < (int)regras.size(); i++){
-                DrawText(regras[i].c_str(), 20, 15 + i * 26, 18, WHITE);
-            }
+            DrawText(regras.c_str(), 20, 40, 18, WHITE);
             DrawText("Pressione qualquer tecla para comecar", 20, LINHAS * TAMANHO - 30, 16, YELLOW);
         } else {
             desenharMapa(texturas);
