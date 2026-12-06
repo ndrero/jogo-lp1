@@ -113,6 +113,10 @@ void desenharCampo(Texture2D textura, Campo &campo){
 };
 
 void verificarDano(Robo &robo, Campo campo){
+    if(robo.energia == 0) {
+        robo.vidas--;
+        robo.energia = 100;
+    }
     int raio = 1;
     for (int i = campo.linha - raio; i <= campo.linha + raio; i++) {
         for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
