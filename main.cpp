@@ -66,6 +66,25 @@ void desenharMapa(Texture2D texturas[]){
     }
 }
 
+void desenharVidas(Texture2D coracao, int vidas){
+    int tamanho = 24;
+    int y = LINHAS * TAMANHO + 5;
+
+    Rectangle origem = {0, 0, (float)coracao.width, (float)coracao.height};
+    for (int i = 0; i < vidas; i++) {
+        Rectangle destino = {(float)(10 + i * (tamanho + 4)), (float)y, (float)tamanho, (float)tamanho};
+        DrawTexturePro(coracao, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+    }
+}
+
+void desenharHUD(int energia){
+    int y = LINHAS * TAMANHO + 30; 
+    DrawRectangle(140, y, 300, 20, LIGHTGRAY);
+    DrawRectangle(140, y, 300 * energia / 100, 20, GREEN);
+    DrawRectangleLines(140, y, 300, 20, BLACK);
+    DrawText(TextFormat("Energia: %d", energia, "%"), 10, y, 20, BLACK);
+}
+
 void desenharRobo(Texture2D textura, Robo &robo){
     Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
     Rectangle destino = {(float)robo.coluna * TAMANHO, (float)robo.linha * TAMANHO, TAMANHO, TAMANHO};
@@ -96,11 +115,11 @@ void moverRobo(Robo &robo, int dl, int dc){
 }
 
 int main(){
-
+    const int ALTURA_HUD = 60;
     string regras = exibirRegras("regras.txt");
 
     Robo steve = {1, 1, 100, 3, 0};
-    InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO, "Desafio");
+    InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
     SetTargetFPS(60);
 
     Texture2D texturas[NUM_TIPOS] = {0};
@@ -110,6 +129,7 @@ int main(){
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCampo = LoadTexture("blocks/skeleton.png");
+    Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
 
     bool venceu = false;
     bool mostrandoRegras = true;
@@ -127,7 +147,6 @@ int main(){
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
-
         if(mostrandoRegras){
             for(int i = 0; i < LINHAS; i++){
                 for(int j = 0; j < COLUNAS; j++){
@@ -144,6 +163,8 @@ int main(){
             DrawText("Pressione qualquer tecla para comecar", 20, LINHAS * TAMANHO - 30, 16, YELLOW);
         } else {
             desenharMapa(texturas);
+            desenharHUD(steve.energia);
+            desenharVidas(texturaCoracao, steve.vidas);
             desenharRobo(texturaRobo, steve);
             if(venceu){
                 DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
