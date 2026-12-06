@@ -98,6 +98,15 @@ void drawTextNegrito(const char *texto, int x, int y, int tamanho, Color cor){
 }
 
 void desenharCampo(Texture2D textura, Campo &campo){
+    int raio = 1;
+    for (int i = campo.linha - raio; i <= campo.linha + raio; i++) {
+    for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
+        if (i < 0 || j < 0 || i >= LINHAS || j >= COLUNAS) continue;
+        if (mapa[i][j] == PAREDE) continue;
+        DrawRectangle(j * TAMANHO, i * TAMANHO, TAMANHO, TAMANHO, Fade(RED, 0.35f));
+    }
+}
+
     Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
     Rectangle destino = {(float)campo.coluna * TAMANHO, (float)campo.linha * TAMANHO, TAMANHO, TAMANHO};
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
@@ -119,6 +128,13 @@ int main(){
     string regras = exibirRegras("regras.txt");
 
     Robo steve = {1, 1, 100, 3, 0};
+
+    Campo esqueleto;
+    do {
+        esqueleto.coluna = GetRandomValue(0, COLUNAS - 1);
+        esqueleto.linha = GetRandomValue(0, LINHAS - 1);
+    } while (mapa[esqueleto.linha][esqueleto.coluna] == GRAMA);
+
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
     SetTargetFPS(60);
 
@@ -166,6 +182,7 @@ int main(){
             desenharHUD(steve.energia);
             desenharVidas(texturaCoracao, steve.vidas);
             desenharRobo(texturaRobo, steve);
+            desenharCampo(texturaCampo, esqueleto);
             if(venceu){
                 DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
                 string msg = "VOCE VENCEU!";
