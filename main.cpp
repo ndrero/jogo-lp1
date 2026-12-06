@@ -100,17 +100,32 @@ void drawTextNegrito(const char *texto, int x, int y, int tamanho, Color cor){
 void desenharCampo(Texture2D textura, Campo &campo){
     int raio = 1;
     for (int i = campo.linha - raio; i <= campo.linha + raio; i++) {
-    for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
-        if (i < 0 || j < 0 || i >= LINHAS || j >= COLUNAS) continue;
-        if (mapa[i][j] == PAREDE) continue;
-        DrawRectangle(j * TAMANHO, i * TAMANHO, TAMANHO, TAMANHO, Fade(RED, 0.35f));
-    }
-}
+        for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
+            if (i < 0 || j < 0 || i >= LINHAS || j >= COLUNAS) continue;
+            if (mapa[i][j] == PAREDE) continue;
+            DrawRectangle(j * TAMANHO, i * TAMANHO, TAMANHO, TAMANHO, Fade(RED, 0.35f));
+        }
+    }   
 
     Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
     Rectangle destino = {(float)campo.coluna * TAMANHO, (float)campo.linha * TAMANHO, TAMANHO, TAMANHO};
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 };
+
+void verificarDano(Robo &robo, Campo campo){
+    int raio = 1;
+    for (int i = campo.linha - raio; i <= campo.linha + raio; i++) {
+        for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
+            if (i < 0 || j < 0 || i >= LINHAS || j >= COLUNAS) continue;
+            if (mapa[i][j] == PAREDE) continue;
+            if (robo.linha == i && robo.coluna == j) {
+                robo.energia -= 10;
+                return;
+                }
+        }
+    }
+}
+
 
 void moverRobo(Robo &robo, int dl, int dc){
     int novaLinha = robo.linha + dl;
@@ -160,6 +175,8 @@ int main(){
 
             if(mapa[steve.linha][steve.coluna] == SAIDA) venceu = true;
         }
+
+        if(mapa[steve.linha][steve.coluna] == mapa[esqueleto.linha][esqueleto.coluna]) steve.energia--;
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
