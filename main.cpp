@@ -112,11 +112,16 @@ void desenharCampo(Texture2D textura, Campo &campo){
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 };
 
-void verificarDano(Robo &robo, Campo campo){
+void verificarDano(Robo &robo, Campo campo, bool &perdeu){
+    if(robo.vidas == 0) {
+        perdeu = true; 
+        return;
+    }
     if(robo.energia == 0) {
         robo.vidas--;
         robo.energia = 100;
     }
+
     int raio = 1;
     for (int i = campo.linha - raio; i <= campo.linha + raio; i++) {
         for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
@@ -129,7 +134,6 @@ void verificarDano(Robo &robo, Campo campo){
         }
     }
 }
-
 
 void moverRobo(Robo &robo, int dl, int dc){
     int novaLinha = robo.linha + dl;
@@ -167,15 +171,16 @@ int main(){
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
 
     bool venceu = false;
+    bool perdeu = false;
     bool mostrandoRegras = true;
     while(!WindowShouldClose()){
         if(mostrandoRegras){
             if(GetKeyPressed() != 0) mostrandoRegras = false;
-        } else if(!venceu){
-            if(IsKeyPressed(KEY_DOWN)) { moverRobo(steve, 1, 0); verificarDano(steve, esqueleto); }
-            if(IsKeyPressed(KEY_UP)) { moverRobo(steve, -1, 0); verificarDano(steve, esqueleto); }
-            if(IsKeyPressed(KEY_LEFT)) { moverRobo(steve, 0, -1); verificarDano(steve, esqueleto); }
-            if(IsKeyPressed(KEY_RIGHT)) { moverRobo(steve, 0, 1); verificarDano(steve, esqueleto); }
+        } else if(!venceu && !perdeu){
+            if(IsKeyPressed(KEY_DOWN)) { moverRobo(steve, 1, 0); verificarDano(steve, esqueleto, perdeu); }
+            if(IsKeyPressed(KEY_UP)) { moverRobo(steve, -1, 0); verificarDano(steve, esqueleto, perdeu); }
+            if(IsKeyPressed(KEY_LEFT)) { moverRobo(steve, 0, -1); verificarDano(steve, esqueleto, perdeu); }
+            if(IsKeyPressed(KEY_RIGHT)) { moverRobo(steve, 0, 1); verificarDano(steve, esqueleto, perdeu); }
 
             if(mapa[steve.linha][steve.coluna] == SAIDA) venceu = true;
         }
@@ -211,6 +216,16 @@ int main(){
                 int y = (LINHAS * TAMANHO - fonte) / 2;
 
                 DrawText(msg.c_str(), x, y, fonte, YELLOW);
+            }
+            if(perdeu){
+                DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
+                string msg = "VOCE PERDEU!";
+                int fonte = 40;
+                int tamanhoTexto = MeasureText(msg.c_str(), fonte);
+                int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
+                int y = (LINHAS * TAMANHO - fonte) / 2;
+
+                DrawText(msg.c_str(), x, y, fonte, RED);
             }
         }
         EndDrawing();
