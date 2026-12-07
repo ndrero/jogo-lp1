@@ -198,6 +198,8 @@ void mensagemRegras(Texture2D texturas[], string regras){
 }
 
 int main(){
+    int fase = 1;
+    const int TOTAL_FASES = 2;
     string regras = exibirRegras("regras.txt");
 
     Robo steve = {1, 1, 100, 3, 0};
@@ -229,7 +231,16 @@ int main(){
             if(IsKeyPressed(KEY_LEFT)) { moverRobo(steve, 0, -1); verificarDano(steve, esqueleto, perdeu); }
             if(IsKeyPressed(KEY_RIGHT)) { moverRobo(steve, 0, 1); verificarDano(steve, esqueleto, perdeu); }
 
-            if(mapa[steve.linha][steve.coluna] == SAIDA) venceu = true;
+            if(mapa[steve.linha][steve.coluna] == SAIDA) {
+                if(fase == TOTAL_FASES){
+                    venceu = true;
+                } else {
+                    fase++;
+                    carregarFase(TextFormat("fases/fase%d.txt", fase), esqueleto);
+                    steve.linha = 1;
+                    steve.coluna = 1;
+                }
+            };
         }
 
         BeginDrawing();
