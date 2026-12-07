@@ -15,6 +15,11 @@ struct Robo {
     int pontos; 
 };
 
+struct Campo {
+    int linha;
+    int coluna;
+};
+
 string exibirRegras(const string &a){
     string linhas;
     ifstream arquivo(a);
@@ -26,7 +31,7 @@ string exibirRegras(const string &a){
 
     string linha; 
     while (getline(arquivo, linha)){
-        linhas += linha + "\n";
+        linhas += linha + "\n\n";
 
     }
     return linhas;
@@ -35,6 +40,7 @@ string exibirRegras(const string &a){
 const int LINHAS = 8; 
 const int COLUNAS = 10;
 const int TAMANHO = 50; 
+const int ALTURA_HUD = 60;
 
 int mapa[LINHAS][COLUNAS] = {
     {1,1,1,1,1,1,1,1,1,1},
@@ -61,6 +67,25 @@ void desenharMapa(Texture2D texturas[]){
     }
 }
 
+void desenharVidas(Texture2D coracao, int vidas){
+    int tamanho = 24;
+    int y = LINHAS * TAMANHO + 5;
+
+    Rectangle origem = {0, 0, (float)coracao.width, (float)coracao.height};
+    for (int i = 0; i < vidas; i++) {
+        Rectangle destino = {(float)(10 + i * (tamanho + 4)), (float)y, (float)tamanho, (float)tamanho};
+        DrawTexturePro(coracao, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+    }
+}
+
+void desenharHUD(int energia){
+    int y = LINHAS * TAMANHO + 30; 
+    DrawRectangle(140, y, 300, 20, LIGHTGRAY);
+    DrawRectangle(140, y, 300 * energia / 100, 20, GREEN);
+    DrawRectangleLines(140, y, 300, 20, BLACK);
+    DrawText(TextFormat("Energia: %d%%", energia), 10, y, 20, BLACK);
+}
+
 void desenharRobo(Texture2D textura, Robo &robo){
     Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
     Rectangle destino = {(float)robo.coluna * TAMANHO, (float)robo.linha * TAMANHO, TAMANHO, TAMANHO};
@@ -73,24 +98,106 @@ void drawTextNegrito(const char *texto, int x, int y, int tamanho, Color cor){
     DrawText(texto, x, y + 1, tamanho, cor);
 }
 
+void desenharCampo(Texture2D textura, Campo &campo){
+    int raio = 1;
+    for (int i = campo.linha - raio; i <= campo.linha + raio; i++) {
+        for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
+            if (i < 0 || j < 0 || i >= LINHAS || j >= COLUNAS) continue;
+            if (mapa[i][j] == PAREDE) continue;
+            DrawRectangle(j * TAMANHO, i * TAMANHO, TAMANHO, TAMANHO, Fade(RED, 0.35f));
+        }
+    }   
+
+    Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
+    Rectangle destino = {(float)campo.coluna * TAMANHO, (float)campo.linha * TAMANHO, TAMANHO, TAMANHO};
+    DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+};
+
+void verificarDano(Robo &robo, Campo campo, bool &perdeu){
+    if(robo.vidas == 0) {
+        perdeu = true; 
+        return;
+    }
+    if(robo.energia == 0) {
+        robo.vidas--;
+        robo.energia = 100;
+    }
+
+    int raio = 1;
+    for (int i = campo.linha - raio; i <= campo.linha + raio; i++) {
+        for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
+            if (i < 0 || j < 0 || i >= LINHAS || j >= COLUNAS) continue;
+            if (mapa[i][j] == PAREDE) continue;
+            if (robo.linha == i && robo.coluna == j) {
+                robo.energia -= 10;
+                return;
+                }
+        }
+    }
+}
+
 void moverRobo(Robo &robo, int dl, int dc){
     int novaLinha = robo.linha + dl;
     int novaColuna = robo.coluna+ dc;
 
-    if(novaLinha < 0 || novaColuna < 0 || novaLinha > LINHAS || 
-        novaColuna > COLUNAS || mapa[novaLinha][novaColuna] == PAREDE) return;
+    if(novaLinha < 0 || novaColuna < 0 || novaLinha >= LINHAS || 
+        novaColuna >= COLUNAS || mapa[novaLinha][novaColuna] == PAREDE) return;
 
     robo.coluna = novaColuna;
     robo.linha = novaLinha;
 }
 
-int main(){
+void mensagemVitoria(){
+    DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
+    string msg = "VOCE VENCEU!";
+    int fonte = 40;
+    int tamanhoTexto = MeasureText(msg.c_str(), fonte);
+    int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
+    int y = (LINHAS * TAMANHO - fonte) / 2;
 
+    DrawText(msg.c_str(), x, y, fonte, YELLOW);
+}
+
+void mensagemDerrota(){
+    DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
+    string msg = "VOCE PERDEU!";
+    int fonte = 40;
+    int tamanhoTexto = MeasureText(msg.c_str(), fonte);
+    int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
+    int y = (LINHAS * TAMANHO - fonte) / 2;
+
+    DrawText(msg.c_str(), x, y, fonte, RED);
+}
+
+void mensagemRegras(Texture2D texturas[], string regras){
+    for(int i = 0; i < LINHAS + ALTURA_HUD; i++){
+        for(int j = 0; j < COLUNAS; j++){
+            Texture2D tex = texturas[GRAMA];
+            Rectangle origem = {0, 0, (float)tex.width, (float)tex.height};
+            Rectangle destino = {(float)j * TAMANHO, (float)i * TAMANHO, TAMANHO, TAMANHO};
+            DrawTexturePro(tex, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+        }
+    }
+    DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, Fade(BLACK, 0.55f));
+
+    DrawText("RoboLab: Desafio de Sobrevivencia", 20, 20, 24, YELLOW);
+    DrawText(regras.c_str(), 20, 60, 18, WHITE);
+    DrawText("Pressione qualquer tecla para comecar", 20, LINHAS * TAMANHO + 15, 24, YELLOW);
+}
+
+int main(){
     string regras = exibirRegras("regras.txt");
 
     Robo steve = {1, 1, 100, 3, 0};
-    InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO, "Desafio");
+
+    Campo esqueleto;
+    InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
     SetTargetFPS(60);
+
+    do {
+        esqueleto.coluna = GetRandomValue(0, COLUNAS - 1);
+        esqueleto.linha = GetRandomValue(0, LINHAS - 1);
+    } while (mapa[esqueleto.linha][esqueleto.coluna] != GRAMA);
 
     Texture2D texturas[NUM_TIPOS] = {0};
     texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
@@ -98,57 +205,44 @@ int main(){
     texturas[SAIDA]  = LoadTexture("blocks/nether_portal.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
+    Texture2D texturaCampo = LoadTexture("blocks/skeleton.png");
+    Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
 
     bool venceu = false;
+    bool perdeu = false;
     bool mostrandoRegras = true;
     while(!WindowShouldClose()){
         if(mostrandoRegras){
             if(GetKeyPressed() != 0) mostrandoRegras = false;
-        } else if(!venceu){
-            if(IsKeyPressed(KEY_DOWN)) moverRobo(steve, 1, 0);
-            if(IsKeyPressed(KEY_UP)) moverRobo(steve, -1, 0);
-            if(IsKeyPressed(KEY_LEFT)) moverRobo(steve, 0, -1);
-            if(IsKeyPressed(KEY_RIGHT)) moverRobo(steve, 0, 1);
+        } else if(!venceu && !perdeu){
+            if(IsKeyPressed(KEY_DOWN)) { moverRobo(steve, 1, 0); verificarDano(steve, esqueleto, perdeu); }
+            if(IsKeyPressed(KEY_UP)) { moverRobo(steve, -1, 0); verificarDano(steve, esqueleto, perdeu); }
+            if(IsKeyPressed(KEY_LEFT)) { moverRobo(steve, 0, -1); verificarDano(steve, esqueleto, perdeu); }
+            if(IsKeyPressed(KEY_RIGHT)) { moverRobo(steve, 0, 1); verificarDano(steve, esqueleto, perdeu); }
 
             if(mapa[steve.linha][steve.coluna] == SAIDA) venceu = true;
         }
 
         BeginDrawing();
         ClearBackground(RAYWHITE);
-
         if(mostrandoRegras){
-            for(int i = 0; i < LINHAS; i++){
-                for(int j = 0; j < COLUNAS; j++){
-                    Texture2D tex = texturas[GRAMA];
-                    Rectangle origem = {0, 0, (float)tex.width, (float)tex.height};
-                    Rectangle destino = {(float)j * TAMANHO, (float)i * TAMANHO, TAMANHO, TAMANHO};
-                    DrawTexturePro(tex, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
-                }
-            }
-            DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.55f));
-
-            DrawText("RoboLab: Desafio de Sobrevivencia", 20, 15, 22, YELLOW);
-            DrawText(regras.c_str(), 20, 40, 18, WHITE);
-            DrawText("Pressione qualquer tecla para comecar", 20, LINHAS * TAMANHO - 30, 16, YELLOW);
+            mensagemRegras(texturas, regras);
         } else {
             desenharMapa(texturas);
+            desenharHUD(steve.energia);
+            desenharVidas(texturaCoracao, steve.vidas);
+            desenharCampo(texturaCampo, esqueleto);
             desenharRobo(texturaRobo, steve);
-            if(venceu){
-                DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
-                string msg = "VOCE VENCEU!";
-                int fonte = 40;
-                int tamanhoTexto = MeasureText(msg.c_str(), fonte);
-                int x = (COLUNAS * TAMANHO - tamanhoTexto) / 2;
-                int y = (LINHAS * TAMANHO - fonte) / 2;
-
-                DrawText(msg.c_str(), x, y, fonte, YELLOW);
-            }
+            if(venceu) mensagemVitoria();
+            if(perdeu) mensagemDerrota();
         }
         EndDrawing();
     }
     for (int i = 0; i < NUM_TIPOS; i++)
         UnloadTexture(texturas[i]);
     UnloadTexture(texturaRobo);
+    UnloadTexture(texturaCampo);
+    UnloadTexture(texturaCoracao);
     CloseWindow();
     return 0;
 
