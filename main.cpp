@@ -44,6 +44,21 @@ string exibirRegras(const string &a){
     return linhas;
 }
 
+bool carregarFase(string nome){
+    ifstream arquivo(nome);
+    if(!arquivo.is_open()){
+        cout << "Nao foi possivel abrir " << nome << "\n";
+        return false;
+    }
+    for(int i=0; i < LINHAS; i++){
+        for(int j=0; j < COLUNAS; j++){
+            arquivo >> mapa[i][j];
+        }
+    }
+
+    return true;
+}
+
 void desenharMapa(Texture2D texturas[]){
     for(int i = 0; i < LINHAS; i++){
         for(int j = 0; j < COLUNAS; j++){
@@ -190,6 +205,7 @@ int main(){
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
     SetTargetFPS(60);
 
+    if(!carregarFase("fases/fase1.txt")) return 1;
     do {
         esqueleto.coluna = GetRandomValue(0, COLUNAS - 1);
         esqueleto.linha = GetRandomValue(0, LINHAS - 1);
