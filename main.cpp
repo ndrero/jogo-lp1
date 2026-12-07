@@ -125,20 +125,6 @@ void desenharCampo(Texture2D textura, Campo &campo){
 };
 
 void verificarDano(Robo &robo, Campo campo, bool &perdeu){
-    if(robo.energia <= 0) {
-        robo.vidas--;
-
-        if(robo.vidas <= 0) {
-            perdeu = true; 
-            return;
-        }
-
-        robo.energia = 100;
-        robo.coluna = 1;
-        robo.linha = 1;
-        return;
-    }
-
     int raio = 1;
     for (int i = campo.linha - raio; i <= campo.linha + raio; i++) {
         for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
@@ -146,9 +132,19 @@ void verificarDano(Robo &robo, Campo campo, bool &perdeu){
             if (mapa[i][j] == PAREDE) continue;
             if (robo.linha == i && robo.coluna == j) {
                 robo.energia -= 10;
-                return;
-                }
+            }
         }
+    }
+
+    if(robo.energia <= 0) {
+        if(robo.vidas <= 0) {
+            perdeu = true; 
+            return;
+        }
+        robo.vidas--;
+        robo.energia = 100;
+        robo.coluna = 1;
+        robo.linha = 1;
     }
 }
 
