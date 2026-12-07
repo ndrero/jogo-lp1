@@ -114,13 +114,18 @@ void desenharCampo(Texture2D textura, Campo &campo){
 };
 
 void verificarDano(Robo &robo, Campo campo, bool &perdeu){
-    if(robo.vidas == 0 && robo.energia == 0) {
-        perdeu = true; 
-        return;
-    }
-    if(robo.energia == 0) {
+    if(robo.energia <= 0) {
         robo.vidas--;
+
+        if(robo.vidas <= 0) {
+            perdeu = true; 
+            return;
+        }
+
         robo.energia = 100;
+        robo.coluna = 1;
+        robo.linha = 1;
+        return;
     }
 
     int raio = 1;
