@@ -44,7 +44,7 @@ string exibirRegras(const string &a){
     return linhas;
 }
 
-bool carregarFase(string nome){
+bool carregarFase(string nome, Campo &campo){
     ifstream arquivo(nome);
     if(!arquivo.is_open()){
         cout << "Nao foi possivel abrir " << nome << "\n";
@@ -53,6 +53,11 @@ bool carregarFase(string nome){
     for(int i=0; i < LINHAS; i++){
         for(int j=0; j < COLUNAS; j++){
             arquivo >> mapa[i][j];
+            
+            if(mapa[i][j] == CAMPO){
+                campo.linha = i;
+                campo.coluna = j;
+            }
         }
     }
 
@@ -205,19 +210,15 @@ int main(){
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
     SetTargetFPS(60);
 
-    if(!carregarFase("fases/fase1.txt")) return 1;
-    do {
-        esqueleto.coluna = GetRandomValue(0, COLUNAS - 1);
-        esqueleto.linha = GetRandomValue(0, LINHAS - 1);
-    } while (mapa[esqueleto.linha][esqueleto.coluna] != GRAMA);
+    if(!carregarFase("fases/fase1.txt", esqueleto)) return 1;
 
     Texture2D texturas[NUM_TIPOS] = {0};
     texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
     texturas[GRAMA]  = LoadTexture("blocks/dirt.png");
     texturas[SAIDA]  = LoadTexture("blocks/nether_portal.png");
+    texturas[CAMPO]  = LoadTexture("blocks/skeleton.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
-    Texture2D texturaCampo = LoadTexture("blocks/skeleton.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
 
     bool venceu = false;
@@ -243,7 +244,7 @@ int main(){
             desenharMapa(texturas);
             desenharHUD(steve.energia);
             desenharVidas(texturaCoracao, steve.vidas);
-            desenharCampo(texturaCampo, esqueleto);
+            desenharCampo(texturas[CAMPO], esqueleto);
             desenharRobo(texturaRobo, steve);
             if(venceu) mensagemVitoria();
             if(perdeu) mensagemDerrota();
@@ -253,7 +254,6 @@ int main(){
     for (int i = 0; i < NUM_TIPOS; i++)
         UnloadTexture(texturas[i]);
     UnloadTexture(texturaRobo);
-    UnloadTexture(texturaCampo);
     UnloadTexture(texturaCoracao);
     CloseWindow();
     return 0;
