@@ -91,9 +91,9 @@ void desenharVidas(Texture2D coracao, int vidas){
 
 void desenharHUD(int energia){
     int y = LINHAS * TAMANHO + 30; 
-    DrawRectangle(140, y, 300, 20, LIGHTGRAY);
-    DrawRectangle(140, y, 300 * energia / 100, 20, GREEN);
-    DrawRectangleLines(140, y, 300, 20, BLACK);
+    DrawRectangle(145, y, 300, 20, LIGHTGRAY);
+    DrawRectangle(145, y, 300 * energia / 100, 20, GREEN);
+    DrawRectangleLines(145, y, 300, 20, BLACK);
     DrawText(TextFormat("Energia: %d%%", energia), 10, y, 20, BLACK);
 }
 
