@@ -7,6 +7,13 @@ using namespace std;
 
 enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, NUM_TIPOS };
 
+const int LINHAS = 8; 
+const int COLUNAS = 10;
+const int TAMANHO = 50; 
+const int ALTURA_HUD = 60;
+
+int mapa[LINHAS][COLUNAS];
+
 struct Robo { 
     int linha; 
     int coluna; 
@@ -36,22 +43,6 @@ string exibirRegras(const string &a){
     }
     return linhas;
 }
-
-const int LINHAS = 8; 
-const int COLUNAS = 10;
-const int TAMANHO = 50; 
-const int ALTURA_HUD = 60;
-
-int mapa[LINHAS][COLUNAS] = {
-    {1,1,1,1,1,1,1,1,1,1},
-    {1,0,0,0,0,0,0,0,0,1},
-    {1,0,1,1,1,0,0,1,0,1},
-    {1,0,0,0,1,0,0,0,0,1},
-    {1,1,0,0,1,0,1,1,0,1},
-    {1,0,0,0,0,0,0,1,0,1},
-    {1,0,0,0,1,0,0,0,4,1},
-    {1,1,1,1,1,1,1,1,1,1},
-};
 
 void desenharMapa(Texture2D texturas[]){
     for(int i = 0; i < LINHAS; i++){
