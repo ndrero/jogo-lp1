@@ -215,6 +215,7 @@ int main(){
     texturas[GRAMA]  = LoadTexture("blocks/dirt.png");
     texturas[SAIDA]  = LoadTexture("blocks/nether_portal.png");
     texturas[CAMPO]  = LoadTexture("blocks/skeleton.png");
+    texturas[ESTACAO] = LoadTexture("blocks/carrot.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
@@ -230,6 +231,11 @@ int main(){
             if(IsKeyPressed(KEY_UP)) { moverRobo(steve, -1, 0); verificarDano(steve, esqueleto, perdeu); }
             if(IsKeyPressed(KEY_LEFT)) { moverRobo(steve, 0, -1); verificarDano(steve, esqueleto, perdeu); }
             if(IsKeyPressed(KEY_RIGHT)) { moverRobo(steve, 0, 1); verificarDano(steve, esqueleto, perdeu); }
+
+            if(mapa[steve.linha][steve.coluna] == ESTACAO) {
+                steve.energia = 100;
+                mapa[steve.linha][steve.coluna] = GRAMA;
+            }
 
             if(mapa[steve.linha][steve.coluna] == SAIDA) {
                 if(fase == TOTAL_FASES){
