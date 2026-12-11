@@ -7,9 +7,9 @@ using namespace std;
 
 enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, NUM_TIPOS };
 
-const int LINHAS = 8; 
-const int COLUNAS = 10;
-const int TAMANHO = 50; 
+const int LINHAS = 30; 
+const int COLUNAS = 30;
+const int TAMANHO = 20; 
 const int ALTURA_HUD = 60;
 
 int mapa[LINHAS][COLUNAS];
