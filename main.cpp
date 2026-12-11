@@ -5,7 +5,7 @@
 #include <vector>
 using namespace std;
 
-enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, NUM_TIPOS };
+enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, PORTAL, NUM_TIPOS };
 
 const int LINHAS = 30; 
 const int COLUNAS = 30;
@@ -216,6 +216,7 @@ int main(){
     texturas[SAIDA]  = LoadTexture("blocks/nether_portal.png");
     texturas[CAMPO]  = LoadTexture("blocks/skeleton.png");
     texturas[ESTACAO] = LoadTexture("blocks/carrot.png");
+    texturas[PORTAL] = LoadTexture("blocks/nether_portal.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
@@ -235,6 +236,11 @@ int main(){
             if(mapa[steve.linha][steve.coluna] == ESTACAO) {
                 steve.energia = 100;
                 mapa[steve.linha][steve.coluna] = GRAMA;
+            }
+
+            if(mapa[steve.linha][steve.coluna] == PORTAL){
+                steve.linha = 1;
+                steve.coluna = 1;
             }
 
             if(mapa[steve.linha][steve.coluna] == SAIDA) {
