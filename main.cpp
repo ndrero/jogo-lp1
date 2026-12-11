@@ -11,6 +11,7 @@ const int LINHAS = 30;
 const int COLUNAS = 30;
 const int TAMANHO = 20; 
 const int ALTURA_HUD = 60;
+const int MAX_CAMPOS = 20;
 
 int mapa[LINHAS][COLUNAS];
 
@@ -44,19 +45,20 @@ string exibirRegras(const string &a){
     return linhas;
 }
 
-bool carregarFase(string nome, Campo &campo){
+bool carregarFase(string nome, Campo campos[], int &numeroCampos){
     ifstream arquivo(nome);
     if(!arquivo.is_open()){
         cout << "Nao foi possivel abrir " << nome << "\n";
         return false;
     }
+    numeroCampos = 0;
     for(int i=0; i < LINHAS; i++){
         for(int j=0; j < COLUNAS; j++){
             arquivo >> mapa[i][j];
             
-            if(mapa[i][j] == CAMPO){
-                campo.linha = i;
-                campo.coluna = j;
+            if(mapa[i][j] == CAMPO && numeroCampos < MAX_CAMPOS){
+                campos[numeroCampos] = {i, j};
+                numeroCampos++;
             }
         }
     }
@@ -124,18 +126,19 @@ void desenharCampo(Texture2D textura, Campo &campo){
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 };
 
-void verificarDano(Robo &robo, Campo campo, bool &perdeu){
+void verificarDano(Robo &robo, Campo campo[], bool &perdeu, int numeroCampos){
     int raio = 1;
-    for (int i = campo.linha - raio; i <= campo.linha + raio; i++) {
-        for (int j = campo.coluna - raio; j <= campo.coluna + raio; j++) {
-            if (i < 0 || j < 0 || i >= LINHAS || j >= COLUNAS) continue;
-            if (mapa[i][j] == PAREDE) continue;
-            if (robo.linha == i && robo.coluna == j) {
-                robo.energia -= 10;
+    for(int k = 0; k < numeroCampos; k++){
+        for (int i = campo[k].linha - raio; i <= campo[k].linha + raio; i++) {
+            for (int j = campo[k].coluna - raio; j <= campo[k].coluna + raio; j++) {
+                if (i < 0 || j < 0 || i >= LINHAS || j >= COLUNAS) continue;
+                if (mapa[i][j] == PAREDE) continue;
+                if (robo.linha == i && robo.coluna == j) {
+                    robo.energia -= 10;
+                }
             }
         }
     }
-
     if(robo.energia <= 0) {
         if(robo.vidas <= 0) {
             perdeu = true; 
@@ -204,11 +207,13 @@ int main(){
 
     Robo steve = {1, 1, 100, 3, 0};
 
-    Campo esqueleto;
+    Campo campos[MAX_CAMPOS];
+    int numeroCampos = 0;
+
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
     SetTargetFPS(60);
 
-    if(!carregarFase("fases/fase1.txt", esqueleto)) return 1;
+    if(!carregarFase("fases/fase1.txt", campos, numeroCampos)) return 1;
 
     Texture2D texturas[NUM_TIPOS] = {0};
     texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
@@ -228,10 +233,10 @@ int main(){
         if(mostrandoRegras){
             if(GetKeyPressed() != 0) mostrandoRegras = false;
         } else if(!venceu && !perdeu){
-            if(IsKeyPressed(KEY_DOWN)) { moverRobo(steve, 1, 0); verificarDano(steve, esqueleto, perdeu); }
-            if(IsKeyPressed(KEY_UP)) { moverRobo(steve, -1, 0); verificarDano(steve, esqueleto, perdeu); }
-            if(IsKeyPressed(KEY_LEFT)) { moverRobo(steve, 0, -1); verificarDano(steve, esqueleto, perdeu); }
-            if(IsKeyPressed(KEY_RIGHT)) { moverRobo(steve, 0, 1); verificarDano(steve, esqueleto, perdeu); }
+            if(IsKeyPressed(KEY_DOWN)) { moverRobo(steve, 1, 0); verificarDano(steve, campos, perdeu, numeroCampos); }
+            if(IsKeyPressed(KEY_UP)) { moverRobo(steve, -1, 0); verificarDano(steve, campos, perdeu, numeroCampos); }
+            if(IsKeyPressed(KEY_LEFT)) { moverRobo(steve, 0, -1); verificarDano(steve, campos, perdeu, numeroCampos); }
+            if(IsKeyPressed(KEY_RIGHT)) { moverRobo(steve, 0, 1); verificarDano(steve, campos, perdeu, numeroCampos); }
 
             if(mapa[steve.linha][steve.coluna] == ESTACAO) {
                 steve.energia = 100;
@@ -248,7 +253,7 @@ int main(){
                     venceu = true;
                 } else {
                     fase++;
-                    carregarFase(TextFormat("fases/fase%d.txt", fase), esqueleto);
+                    carregarFase(TextFormat("fases/fase%d.txt", fase), campos, numeroCampos);
                     steve.linha = 1;
                     steve.coluna = 1;
                 }
@@ -263,7 +268,7 @@ int main(){
             desenharMapa(texturas);
             desenharHUD(steve.energia);
             desenharVidas(texturaCoracao, steve.vidas);
-            desenharCampo(texturas[CAMPO], esqueleto);
+            for(int k = 0; k < numeroCampos; k++) desenharCampo(texturas[CAMPO], campos[k]);
             desenharRobo(texturaRobo, steve);
             if(venceu) mensagemVitoria();
             if(perdeu) mensagemDerrota();
