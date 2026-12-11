@@ -133,7 +133,7 @@ void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], int &nu
 
     if(casa == ESTACAO) {
         steve.energia = 100;
-        casa = GRAMA;
+        mapa[steve.linha][steve.coluna] = GRAMA;
     }
 
     if(casa == PORTAL){
