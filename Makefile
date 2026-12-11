@@ -1,6 +1,6 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall
-TARGET = jogo
+TARGET = main
 SRC = main.cpp
 
 # Detecta Windows vs Unix (macOS/Linux)
