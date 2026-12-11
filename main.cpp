@@ -5,13 +5,14 @@
 #include <vector>
 using namespace std;
 
-enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, PORTAL, NUM_TIPOS };
+enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, PORTAL, TEIA, NUM_TIPOS };
 
 const int LINHAS = 30; 
 const int COLUNAS = 30;
 const int TAMANHO = 20; 
 const int ALTURA_HUD = 60;
 const int MAX_CAMPOS = 20;
+const int TOTAL_FASES = 2;
 
 int mapa[LINHAS][COLUNAS];
 
@@ -21,6 +22,7 @@ struct Robo {
     int energia; 
     int vidas; 
     int pontos; 
+    bool estaPreso = false;
 };
 
 struct Campo {
@@ -126,6 +128,35 @@ void desenharCampo(Texture2D textura, Campo &campo){
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 };
 
+void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], int &numeroCampos){
+    int casa = mapa[steve.linha][steve.coluna];
+
+    if(casa == ESTACAO) {
+        steve.energia = 100;
+        casa = GRAMA;
+    }
+
+    if(casa == PORTAL){
+        steve.linha = 1;
+        steve.coluna = 1;
+    }
+
+    if(casa == TEIA){
+        steve.estaPreso = true;
+    }
+
+    if(casa == SAIDA) {
+        if(fase == TOTAL_FASES){
+            venceu = true;
+        } else {
+            fase++;
+            carregarFase(TextFormat("fases/fase%d.txt", fase), campos, numeroCampos);
+            steve.linha = 1;
+            steve.coluna = 1;
+        }
+    }
+}
+
 void verificarDano(Robo &robo, Campo campo[], bool &perdeu, int numeroCampos){
     int raio = 1;
     for(int k = 0; k < numeroCampos; k++){
@@ -202,7 +233,6 @@ void mensagemRegras(Texture2D texturas[], string regras){
 
 int main(){
     int fase = 1;
-    const int TOTAL_FASES = 2;
     string regras = exibirRegras("regras.txt");
 
     Robo steve = {1, 1, 100, 3, 0};
@@ -222,6 +252,7 @@ int main(){
     texturas[CAMPO]  = LoadTexture("blocks/skeleton.png");
     texturas[ESTACAO] = LoadTexture("blocks/carrot.png");
     texturas[PORTAL] = LoadTexture("blocks/ender_pearl.png");
+    texturas[TEIA] = LoadTexture("blocks/web.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
@@ -233,31 +264,23 @@ int main(){
         if(mostrandoRegras){
             if(GetKeyPressed() != 0) mostrandoRegras = false;
         } else if(!venceu && !perdeu){
-            if(IsKeyPressed(KEY_DOWN)) { moverRobo(steve, 1, 0); verificarDano(steve, campos, perdeu, numeroCampos); }
-            if(IsKeyPressed(KEY_UP)) { moverRobo(steve, -1, 0); verificarDano(steve, campos, perdeu, numeroCampos); }
-            if(IsKeyPressed(KEY_LEFT)) { moverRobo(steve, 0, -1); verificarDano(steve, campos, perdeu, numeroCampos); }
-            if(IsKeyPressed(KEY_RIGHT)) { moverRobo(steve, 0, 1); verificarDano(steve, campos, perdeu, numeroCampos); }
-
-            if(mapa[steve.linha][steve.coluna] == ESTACAO) {
-                steve.energia = 100;
-                mapa[steve.linha][steve.coluna] = GRAMA;
-            }
-
-            if(mapa[steve.linha][steve.coluna] == PORTAL){
-                steve.linha = 1;
-                steve.coluna = 1;
-            }
-
-            if(mapa[steve.linha][steve.coluna] == SAIDA) {
-                if(fase == TOTAL_FASES){
-                    venceu = true;
+            int dl = 0, dc = 0;
+            if(IsKeyPressed(KEY_DOWN)) dl = 1; 
+            if(IsKeyPressed(KEY_UP)) dl = -1;
+            if(IsKeyPressed(KEY_LEFT)) dc = -1;
+            if(IsKeyPressed(KEY_RIGHT)) dc = 1;
+            
+            if(dc != 0 || dl != 0){
+                if(steve.estaPreso){
+                    steve.estaPreso = false;
+                    verificarDano(steve, campos, perdeu, numeroCampos);
                 } else {
-                    fase++;
-                    carregarFase(TextFormat("fases/fase%d.txt", fase), campos, numeroCampos);
-                    steve.linha = 1;
-                    steve.coluna = 1;
+                    moverRobo(steve, dl, dc);
+                    verificarDano(steve, campos, perdeu, numeroCampos);
+                    aplicarEfeito(steve, fase, venceu, campos, numeroCampos);
                 }
-            };
+            }
+
         }
 
         BeginDrawing();
