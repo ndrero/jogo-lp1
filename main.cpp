@@ -221,7 +221,7 @@ int main(){
     texturas[SAIDA]  = LoadTexture("blocks/nether_portal.png");
     texturas[CAMPO]  = LoadTexture("blocks/skeleton.png");
     texturas[ESTACAO] = LoadTexture("blocks/carrot.png");
-    texturas[PORTAL] = LoadTexture("blocks/nether_portal.png");
+    texturas[PORTAL] = LoadTexture("blocks/ender_pearl.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
