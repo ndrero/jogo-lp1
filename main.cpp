@@ -34,6 +34,8 @@ struct Campo {
 struct Patrulheiro {
     int linha;
     int coluna;
+    int ultimaMovimentacaoLinha = 0;
+    int ultimaMovimentacaoColuna = 0;
 };
 
 string exibirRegras(const string &a){
@@ -217,20 +219,46 @@ void moverPatrulheiro(Patrulheiro &patrulheiro){
     int movimentos[4][2] = {{0,1}, {0,-1}, {1,0}, {-1,0}};
     int possiveis[4];
     int numPossiveis = 0;
+    int volta = -1;
     for(int i = 0; i < 4; i++){
         int dl = movimentos[i][0];
         int dc = movimentos[i][1];
+
         int novaLinha = patrulheiro.linha + dl;
         int novaColuna = patrulheiro.coluna + dc;
+
         if(novaLinha < 0 || novaColuna < 0 || novaLinha >= LINHAS || 
         novaColuna >= COLUNAS || mapa[novaLinha][novaColuna] == PAREDE) continue;
+
+        if(movimentos[i][0] == patrulheiro.ultimaMovimentacaoLinha * -1 &&
+             movimentos[i][1] == patrulheiro.ultimaMovimentacaoColuna * -1){
+                volta = i;
+                continue;
+             };
+
         possiveis[numPossiveis] = i;
         numPossiveis++;
     }
-    if (numPossiveis == 0) return;
+    if (numPossiveis == 0){
+        if(volta != -1){
+            patrulheiro.linha += movimentos[volta][0];
+            patrulheiro.coluna += movimentos[volta][1];
+
+            patrulheiro.ultimaMovimentacaoLinha = movimentos[volta][0];
+            patrulheiro.ultimaMovimentacaoColuna = movimentos[volta][1];
+
+        }
+        return;
+    };
+
     int sorteado = possiveis[GetRandomValue(0, numPossiveis - 1)];
+
     patrulheiro.linha += movimentos[sorteado][0];
     patrulheiro.coluna += movimentos[sorteado][1];
+
+    patrulheiro.ultimaMovimentacaoLinha = movimentos[sorteado][0];
+    patrulheiro.ultimaMovimentacaoColuna = movimentos[sorteado][1];
+
     
 }
 
