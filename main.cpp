@@ -255,7 +255,9 @@ void mensagemDerrota(){
 
     DrawText(msg.c_str(), x, y, fonte, RED);
 }
-
+void mensagemPego(){
+    
+}
 void mensagemRegras(Texture2D texturas[], string regras){
     for(int i = 0; i < LINHAS + ALTURA_HUD; i++){
         for(int j = 0; j < COLUNAS; j++){
@@ -301,14 +303,24 @@ int main(){
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
-
+    bool foiPego = false;
     bool venceu = false;
     bool perdeu = false;
     bool mostrandoRegras = true;
     while(!WindowShouldClose()){
         if(mostrandoRegras){
             if(GetKeyPressed() != 0) mostrandoRegras = false;
-        } else if(!venceu && !perdeu){
+        } else if(foiPego){
+            if(GetKeyPressed() != 0){
+                fase = 1;
+                carregarFase("fases/fase1.txt", campos, patrulheiros, numeroCampos, numeroPatrulheiros);
+                steve.energia = 100;
+                steve.linha = 1;
+                steve.coluna = 1;
+                foiPego = false;
+            }
+        }
+        else if(!venceu && !perdeu){
             int dl = 0, dc = 0;
             if(IsKeyPressed(KEY_DOWN)) dl = 1; 
             if(IsKeyPressed(KEY_UP)) dl = -1;
@@ -322,13 +334,23 @@ int main(){
                 } else {
                     moverRobo(steve, dl, dc);
                     for(int k = 0; k < numeroPatrulheiros; k++) moverPatrulheiro(patrulheiros[k]);
+                        for(int k = 0; k < numeroPatrulheiros; k++){
+                        if(steve.linha == patrulheiros[k].linha && steve.coluna == patrulheiros[k].coluna){
+                            if(steve.vidas <= 0){
+                                perdeu = true;
+                            } else {
+                                steve.vidas = steve.vidas - 1;;
+                                foiPego = true;
+                            }
+                        }
+                    }
+
                     verificarDano(steve, campos, perdeu, numeroCampos);
                     aplicarEfeito(steve, fase, venceu, campos, patrulheiros, numeroCampos, numeroPatrulheiros);
                 }
             }
-
-        }
-
+            
+        }   
         BeginDrawing();
         ClearBackground(RAYWHITE);
         if(mostrandoRegras){
