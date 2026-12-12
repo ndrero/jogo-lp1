@@ -63,6 +63,8 @@ bool carregarFase(string nome, Campo campos[], Patrulheiro patrulheiros[],
         return false;
     }
     numeroCampos = 0;
+    numeroCampos = 0;
+    numeroPatrulheiros = 0;
     for(int i=0; i < LINHAS; i++){
         for(int j=0; j < COLUNAS; j++){
             arquivo >> mapa[i][j];
@@ -363,7 +365,11 @@ int main(){
                     moverRobo(steve, dl, dc);
                     for(int k = 0; k < numeroPatrulheiros; k++) moverPatrulheiro(patrulheiros[k]);
                         for(int k = 0; k < numeroPatrulheiros; k++){
-                        if(steve.linha == patrulheiros[k].linha && steve.coluna == patrulheiros[k].coluna){
+                        if((steve.linha == patrulheiros[k].linha     && steve.coluna == patrulheiros[k].coluna) ||
+                           (steve.linha == patrulheiros[k].linha - 1 && steve.coluna == patrulheiros[k].coluna) ||
+                           (steve.linha == patrulheiros[k].linha + 1 && steve.coluna == patrulheiros[k].coluna) ||
+                           (steve.linha == patrulheiros[k].linha     && steve.coluna == patrulheiros[k].coluna - 1) ||
+                           (steve.linha == patrulheiros[k].linha     && steve.coluna == patrulheiros[k].coluna + 1)){
                             if(steve.vidas <= 0){
                                 perdeu = true;
                             } else {
