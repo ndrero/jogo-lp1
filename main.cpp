@@ -5,7 +5,7 @@
 #include <vector>
 using namespace std;
 
-enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, PORTAL, TEIA, PATRULHEIRO, NUM_TIPOS };
+enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, PORTAL, TEIA, PATRULHEIRO, FOGO, NUM_TIPOS };
 
 const int LINHAS = 30; 
 const int COLUNAS = 30;
@@ -163,6 +163,10 @@ void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], Patrulh
     if(casa == PORTAL){
         steve.linha = 1;
         steve.coluna = 1;
+    }
+
+    if(casa == FOGO){
+        steve.energia -= 10;
     }
 
     if(casa == TEIA){
@@ -330,6 +334,7 @@ int main(){
     texturas[PORTAL] = LoadTexture("blocks/ender_pearl.png");
     texturas[TEIA] = LoadTexture("blocks/web.png");
     texturas[PATRULHEIRO] = LoadTexture("blocks/zombie.png");
+    texturas[FOGO] = LoadTexture("blocks/fire.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
