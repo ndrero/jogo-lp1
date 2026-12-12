@@ -5,13 +5,14 @@
 #include <vector>
 using namespace std;
 
-enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, PORTAL, TEIA, NUM_TIPOS };
+enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, PORTAL, TEIA, PATRULHEIRO, NUM_TIPOS };
 
 const int LINHAS = 30; 
 const int COLUNAS = 30;
 const int TAMANHO = 20; 
 const int ALTURA_HUD = 60;
 const int MAX_CAMPOS = 20;
+const int MAX_PATRULHEIROS = 5;
 const int TOTAL_FASES = 2;
 
 int mapa[LINHAS][COLUNAS];
@@ -26,6 +27,11 @@ struct Robo {
 };
 
 struct Campo {
+    int linha;
+    int coluna;
+};
+
+struct Patrulheiro {
     int linha;
     int coluna;
 };
@@ -47,7 +53,8 @@ string exibirRegras(const string &a){
     return linhas;
 }
 
-bool carregarFase(string nome, Campo campos[], int &numeroCampos){
+bool carregarFase(string nome, Campo campos[], Patrulheiro patrulheiros[], 
+    int &numeroCampos, int &numeroPatrulheiros){
     ifstream arquivo(nome);
     if(!arquivo.is_open()){
         cout << "Nao foi possivel abrir " << nome << "\n";
@@ -61,6 +68,12 @@ bool carregarFase(string nome, Campo campos[], int &numeroCampos){
             if(mapa[i][j] == CAMPO && numeroCampos < MAX_CAMPOS){
                 campos[numeroCampos] = {i, j};
                 numeroCampos++;
+            }
+
+            if(mapa[i][j] == PATRULHEIRO && numeroPatrulheiros < MAX_CAMPOS){
+                patrulheiros[numeroPatrulheiros] = {i, j};
+                mapa[i][j] = GRAMA;
+                numeroPatrulheiros++;
             }
         }
     }
@@ -107,6 +120,12 @@ void desenharRobo(Texture2D textura, Robo &robo){
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 }
 
+void desenharPatrulheiro(Texture2D textura, Patrulheiro &patrulheiro){
+    Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
+    Rectangle destino = {(float)patrulheiro.coluna * TAMANHO, (float)patrulheiro.linha * TAMANHO, TAMANHO, TAMANHO};
+    DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+}
+
 void drawTextNegrito(const char *texto, int x, int y, int tamanho, Color cor){
     DrawText(texto, x, y, tamanho, cor);
     DrawText(texto, x + 1, y, tamanho, cor);
@@ -128,7 +147,8 @@ void desenharCampo(Texture2D textura, Campo &campo){
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 };
 
-void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], int &numeroCampos){
+void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], Patrulheiro patrulheiros[], 
+    int &numeroCampos, int &numeroPatrulheiros){
     int casa = mapa[steve.linha][steve.coluna];
 
     if(casa == ESTACAO) {
@@ -150,7 +170,7 @@ void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], int &nu
             venceu = true;
         } else {
             fase++;
-            carregarFase(TextFormat("fases/fase%d.txt", fase), campos, numeroCampos);
+            carregarFase(TextFormat("fases/fase%d.txt", fase), campos, patrulheiros, numeroCampos, numeroPatrulheiros);
             steve.linha = 1;
             steve.coluna = 1;
         }
@@ -191,6 +211,27 @@ void moverRobo(Robo &robo, int dl, int dc){
 
     robo.coluna = novaColuna;
     robo.linha = novaLinha;
+}
+
+void moverPatrulheiro(Patrulheiro &patrulheiro){
+    int movimentos[4][2] = {{0,1}, {0,-1}, {1,0}, {-1,0}};
+    int possiveis[4];
+    int numPossiveis = 0;
+    for(int i = 0; i < 4; i++){
+        int dl = movimentos[i][0];
+        int dc = movimentos[i][1];
+        int novaLinha = patrulheiro.linha + dl;
+        int novaColuna = patrulheiro.coluna + dc;
+        if(novaLinha < 0 || novaColuna < 0 || novaLinha >= LINHAS || 
+        novaColuna >= COLUNAS || mapa[novaLinha][novaColuna] == PAREDE) continue;
+        possiveis[numPossiveis] = i;
+        numPossiveis++;
+    }
+    if (numPossiveis == 0) return;
+    int sorteado = possiveis[GetRandomValue(0, numPossiveis - 1)];
+    patrulheiro.linha += movimentos[sorteado][0];
+    patrulheiro.coluna += movimentos[sorteado][1];
+    
 }
 
 void mensagemVitoria(){
@@ -240,10 +281,13 @@ int main(){
     Campo campos[MAX_CAMPOS];
     int numeroCampos = 0;
 
+    Patrulheiro patrulheiros[MAX_PATRULHEIROS];
+    int numeroPatrulheiros = 0;
+
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
     SetTargetFPS(60);
 
-    if(!carregarFase("fases/fase1.txt", campos, numeroCampos)) return 1;
+    if(!carregarFase("fases/fase1.txt", campos, patrulheiros, numeroCampos, numeroPatrulheiros)) return 1;
 
     Texture2D texturas[NUM_TIPOS] = {0};
     texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
@@ -253,6 +297,7 @@ int main(){
     texturas[ESTACAO] = LoadTexture("blocks/carrot.png");
     texturas[PORTAL] = LoadTexture("blocks/ender_pearl.png");
     texturas[TEIA] = LoadTexture("blocks/web.png");
+    texturas[PATRULHEIRO] = LoadTexture("blocks/zombie.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
@@ -276,8 +321,9 @@ int main(){
                     verificarDano(steve, campos, perdeu, numeroCampos);
                 } else {
                     moverRobo(steve, dl, dc);
+                    for(int k = 0; k < numeroPatrulheiros; k++) moverPatrulheiro(patrulheiros[k]);
                     verificarDano(steve, campos, perdeu, numeroCampos);
-                    aplicarEfeito(steve, fase, venceu, campos, numeroCampos);
+                    aplicarEfeito(steve, fase, venceu, campos, patrulheiros, numeroCampos, numeroPatrulheiros);
                 }
             }
 
@@ -292,6 +338,7 @@ int main(){
             desenharHUD(steve.energia);
             desenharVidas(texturaCoracao, steve.vidas);
             for(int k = 0; k < numeroCampos; k++) desenharCampo(texturas[CAMPO], campos[k]);
+            for(int k = 0; k < numeroPatrulheiros; k++) desenharPatrulheiro(texturas[PATRULHEIRO], patrulheiros[k]);
             desenharRobo(texturaRobo, steve);
             if(venceu) mensagemVitoria();
             if(perdeu) mensagemDerrota();
