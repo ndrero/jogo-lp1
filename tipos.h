@@ -4,7 +4,7 @@ enum { GRAMA, PAREDE, CAMPO, ESTACAO, SAIDA, PORTAL, TEIA, PATRULHEIRO, FOGO, PE
 
 const int LINHAS = 30; 
 const int COLUNAS = 30;
-const int TAMANHO = 20; 
+const int TAMANHO = 25; 
 const int ALTURA_HUD = 60;
 const int MAX_CAMPOS = 20;
 const int MAX_PATRULHEIROS = 5;
