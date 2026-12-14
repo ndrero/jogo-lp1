@@ -321,7 +321,7 @@ int main(){
     if(!carregarFase("fases/fase1.txt", campos, patrulheiros, perseguidores,
         numeroCampos, numeroPatrulheiros, numeroPerseguidores)) return 1;
 
-    Texture2D texturas[NUM_TIPOS] = {0};
+    Texture2D texturas[NUM_TIPOS] = {};
     texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
     texturas[GRAMA]  = LoadTexture("blocks/dirt.png");
     texturas[SAIDA]  = LoadTexture("blocks/nether_portal.png");
