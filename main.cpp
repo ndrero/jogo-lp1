@@ -332,9 +332,11 @@ int main(){
     texturas[PATRULHEIRO] = LoadTexture("blocks/zombie.png");
     texturas[FOGO] = LoadTexture("blocks/fire.png");
     texturas[PERSEGUIDOR] = LoadTexture("blocks/creeper.png");
-
+    texturas[GELO] = LoadTexture("blocks/ice.png");
+    texturas[DIAMANTE] = LoadTexture("blocks/diamond.png");    
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
+
     bool foiPego = false;
     bool venceu = false;
     bool perdeu = false;
@@ -366,6 +368,11 @@ int main(){
                     verificarDano(steve, campos, perdeu, numeroCampos);
                 } else {
                     moverRobo(steve, dl, dc);
+                    if(mapa[steve.linha][steve.coluna] == GELO){
+                        moverRobo(steve, dl, dc);
+                        moverRobo(steve, dl, dc);
+                        moverRobo(steve, dl, dc);
+                    }
                     for(int k = 0; k < numeroPatrulheiros; k++) moverPatrulheiro(patrulheiros[k]);
                         for(int k = 0; k < numeroPatrulheiros; k++){
                         if((steve.linha == patrulheiros[k].linha     && steve.coluna == patrulheiros[k].coluna) ||
