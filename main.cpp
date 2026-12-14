@@ -4,6 +4,7 @@
 #include <fstream>
 #include <vector>
 #include "tipos.h"
+#include "bfs.h"
 using namespace std;
 
 int mapa[LINHAS][COLUNAS];
@@ -25,16 +26,16 @@ string exibirRegras(const string &a){
     return linhas;
 }
 
-bool carregarFase(string nome, Campo campos[], Patrulheiro patrulheiros[], 
-    int &numeroCampos, int &numeroPatrulheiros){
+bool carregarFase(string nome, Campo campos[], Patrulheiro patrulheiros[], Perseguidor perseguidores[], 
+    int &numeroCampos, int &numeroPatrulheiros, int& numeroPerseguidores){
     ifstream arquivo(nome);
     if(!arquivo.is_open()){
         cout << "Nao foi possivel abrir " << nome << "\n";
         return false;
     }
     numeroCampos = 0;
-    numeroCampos = 0;
     numeroPatrulheiros = 0;
+    numeroPerseguidores = 0;
     for(int i=0; i < LINHAS; i++){
         for(int j=0; j < COLUNAS; j++){
             arquivo >> mapa[i][j];
@@ -48,6 +49,12 @@ bool carregarFase(string nome, Campo campos[], Patrulheiro patrulheiros[],
                 patrulheiros[numeroPatrulheiros] = {i, j};
                 mapa[i][j] = GRAMA;
                 numeroPatrulheiros++;
+            }
+
+            if(mapa[i][j] == PERSEGUIDOR && numeroPerseguidores < MAX_PERSEGUIDORES){
+                perseguidores[numeroPerseguidores] = {i, j};
+                mapa[i][j] = GRAMA;
+                numeroPerseguidores++;
             }
         }
     }
@@ -100,6 +107,12 @@ void desenharPatrulheiro(Texture2D textura, Patrulheiro &patrulheiro){
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 }
 
+void desenharPerseguidor(Texture2D textura, Perseguidor &perseguidor){
+    Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
+    Rectangle destino = {(float)perseguidor.coluna * TAMANHO, (float)perseguidor.linha * TAMANHO, TAMANHO, TAMANHO};
+    DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
+}
+
 void drawTextNegrito(const char *texto, int x, int y, int tamanho, Color cor){
     DrawText(texto, x, y, tamanho, cor);
     DrawText(texto, x + 1, y, tamanho, cor);
@@ -121,8 +134,8 @@ void desenharCampo(Texture2D textura, Campo &campo){
     DrawTexturePro(textura, origem, destino, (Vector2){0, 0}, 0.0f, WHITE);
 };
 
-void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], Patrulheiro patrulheiros[], 
-    int &numeroCampos, int &numeroPatrulheiros){
+void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], Patrulheiro patrulheiros[],
+    Perseguidor perseguidores[],  int &numeroCampos, int &numeroPatrulheiros, int &numeroPerseguidores){
     int casa = mapa[steve.linha][steve.coluna];
 
     if(casa == ESTACAO) {
@@ -148,7 +161,8 @@ void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], Patrulh
             venceu = true;
         } else {
             fase++;
-            carregarFase(TextFormat("fases/fase%d.txt", fase), campos, patrulheiros, numeroCampos, numeroPatrulheiros);
+            carregarFase(TextFormat("fases/fase%d.txt", fase), campos, patrulheiros, perseguidores,
+            numeroCampos, numeroPatrulheiros, numeroPerseguidores);
             steve.linha = 1;
             steve.coluna = 1;
         }
@@ -238,6 +252,14 @@ void moverPatrulheiro(Patrulheiro &patrulheiro){
     
 }
 
+void moverPerseguidor(Perseguidor &perseguidor, Robo steve){
+    Posicao posicaoAtual = {perseguidor.linha, perseguidor.coluna};
+    Posicao posicaoAlvo = {steve.linha, steve.coluna};
+    Posicao novaPosicao = analisa_melhor_posicao(posicaoAtual, posicaoAlvo);
+    perseguidor.linha = novaPosicao.linha;
+    perseguidor.coluna = novaPosicao.coluna;
+}
+
 void mensagemVitoria(){
     DrawRectangle(0, 0, COLUNAS * TAMANHO, LINHAS * TAMANHO, Fade(BLACK, 0.6f));
     string msg = "VOCE VENCEU!";
@@ -290,10 +312,14 @@ int main(){
     Patrulheiro patrulheiros[MAX_PATRULHEIROS];
     int numeroPatrulheiros = 0;
 
+    Perseguidor perseguidores[MAX_PERSEGUIDORES];
+    int numeroPerseguidores = 0;
+
     InitWindow(COLUNAS * TAMANHO, LINHAS * TAMANHO + ALTURA_HUD, "Desafio");
     SetTargetFPS(60);
 
-    if(!carregarFase("fases/fase1.txt", campos, patrulheiros, numeroCampos, numeroPatrulheiros)) return 1;
+    if(!carregarFase("fases/fase1.txt", campos, patrulheiros, perseguidores,
+        numeroCampos, numeroPatrulheiros, numeroPerseguidores)) return 1;
 
     Texture2D texturas[NUM_TIPOS] = {0};
     texturas[PAREDE] = LoadTexture("blocks/cracked_stone_bricks.png");
@@ -305,6 +331,7 @@ int main(){
     texturas[TEIA] = LoadTexture("blocks/web.png");
     texturas[PATRULHEIRO] = LoadTexture("blocks/zombie.png");
     texturas[FOGO] = LoadTexture("blocks/fire.png");
+    texturas[PERSEGUIDOR] = LoadTexture("blocks/creeper.png");
 
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
@@ -318,7 +345,8 @@ int main(){
         } else if(foiPego){
             if(GetKeyPressed() != 0){
                 fase = 1;
-                carregarFase("fases/fase1.txt", campos, patrulheiros, numeroCampos, numeroPatrulheiros);
+                carregarFase("fases/fase1.txt", campos, patrulheiros, perseguidores, 
+                    numeroCampos, numeroPatrulheiros, numeroPerseguidores);
                 steve.energia = 100;
                 steve.linha = 1;
                 steve.coluna = 1;
@@ -354,8 +382,24 @@ int main(){
                         }
                     }
 
+                    for(int k = 0; k < numeroPerseguidores; k++) moverPerseguidor(perseguidores[k], steve);
+                        for(int k = 0; k < numeroPerseguidores; k++){
+                        if((steve.linha == perseguidores[k].linha     && steve.coluna == perseguidores[k].coluna) ||
+                           (steve.linha == perseguidores[k].linha - 1 && steve.coluna == perseguidores[k].coluna) ||
+                           (steve.linha == perseguidores[k].linha + 1 && steve.coluna == perseguidores[k].coluna) ||
+                           (steve.linha == perseguidores[k].linha     && steve.coluna == perseguidores[k].coluna - 1) ||
+                           (steve.linha == perseguidores[k].linha     && steve.coluna == perseguidores[k].coluna + 1)){
+                            if(steve.vidas <= 0){
+                                perdeu = true;
+                            } else {
+                                steve.vidas = steve.vidas - 3;;
+                            }
+                        }
+                    }
+
                     verificarDano(steve, campos, perdeu, numeroCampos);
-                    aplicarEfeito(steve, fase, venceu, campos, patrulheiros, numeroCampos, numeroPatrulheiros);
+                    aplicarEfeito(steve, fase, venceu, campos, patrulheiros, perseguidores, numeroCampos, 
+                        numeroPatrulheiros, numeroPerseguidores);
                 }
             }
             
@@ -370,6 +414,7 @@ int main(){
             desenharVidas(texturaCoracao, steve.vidas);
             for(int k = 0; k < numeroCampos; k++) desenharCampo(texturas[CAMPO], campos[k]);
             for(int k = 0; k < numeroPatrulheiros; k++) desenharPatrulheiro(texturas[PATRULHEIRO], patrulheiros[k]);
+            for(int k = 0; k < numeroPerseguidores; k++) desenharPerseguidor(texturas[PERSEGUIDOR], perseguidores[k]);
             desenharRobo(texturaRobo, steve);
             if(venceu) mensagemVitoria();
             if(perdeu) mensagemDerrota();

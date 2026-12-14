@@ -1,7 +1,7 @@
 CXX = g++
 CXXFLAGS = -std=c++17 -Wall
 TARGET = main
-SRC = main.cpp
+SRC = main.cpp bfs.cpp
 
 # Detecta Windows vs Unix (macOS/Linux)
 ifeq ($(OS),Windows_NT)
