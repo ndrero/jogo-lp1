@@ -1,9 +1,45 @@
-Desafio de Sobrevivencia
-Robo inicia com 3 vidas e 100 de energia
-Use as setas do teclado para se mover 
-Um bloco por vez
-Não é possivel atravessar paredes
-Campo eletrico retira 10 de energia por turno enquanto estiver na area de perigo
-A cenoura (estacao de energia) recarrega a energia ao maximo (uso unico)
-Energia zerada custa uma vida e reinicia a fase
-Alcance a saida para vencer a fase
+Uma instalacao experimental foi invadida por robos hostis.
+Guie o robo explorador pelos 3 setores ate a saida (portal roxo).
+
+CONTROLES: setas ou WASD movem o robo uma celula por comando.
+
+- O robo comeca com 3 coracoes e 100 de energia.
+- Paredes bloqueiam a passagem; nao e possivel sair do mapa.
+- Campo eletrico (esqueleto): -10 de energia por turno na area vermelha.
+- Fogo: -10 de energia ao entrar.
+- Cenoura (estacao de energia): recarrega ate 100. Uso unico.
+- Coracoes sao reservas de energia: com a energia zerada, um coracao
+  e gasto e a fase reinicia com energia cheia (pontos da fase sao
+  descartados). Energia zerada sem coracoes, o jogo termina.
+- Zumbi (patrulheiro): vaga pelos corredores sem voltar. Contato: -40.
+- Creeper (perseguidor): persegue o robo pelo menor caminho. Contato: -60.
+- Porta: bloqueia a passagem ate o robo pisar na alavanca da fase.
+
+OBSTACULOS ORIGINAIS
+- Gelo / Perola do End (basicos): o gelo faz deslizar mais 3 casas;
+  a perola teletransporta o robo de volta ao inicio da fase.
+- Teia (intermediario): prende o robo por 2 comandos. Ao se soltar a
+  teia se rompe e cresce de novo depois de 8 segundos.
+- Sentinela (avancado): torre que vigia sua linha e coluna (7 casas).
+  Ao ver o robo dispara uma flecha que anda 2 casas por turno.
+  Flecha: -25. Recarga de 3 turnos.
+
+PONTOS: carvao +1, diamante +10, cada fase concluida +50.
+O resultado de cada partida e salvo em estatisticas.dat.
+@ENERGIA_MAX=100
+@VIDAS_INICIAIS=3
+@DANO_CAMPO=10
+@RAIO_CAMPO=1
+@DANO_FOGO=10
+@DANO_PATRULHEIRO=40
+@DANO_PERSEGUIDOR=60
+@PONTOS_DIAMANTE=10
+@PONTOS_CARVAO=1
+@BONUS_FASE=50
+@DESLIZE_GELO=3
+@TURNOS_TEIA=2
+@TEMPO_TEIA=8
+@ALCANCE_SENTINELA=7
+@DANO_FLECHA=25
+@RECARGA_SENTINELA=3
+@VELOCIDADE_FLECHA=2

@@ -1,0 +1,15 @@
+Setor 3 - Nucleo de Seguranca
+
+O nucleo e protegido por sentinelas e por um perseguidor (creeper)
+que fica a espreita perto da saida.
+
+- Sentinela (obstaculo avancado): o enderman observa sua
+  linha e coluna ate 7 casas. Se te ver sem parede no caminho,
+  dispara uma flecha que anda 2 casas por turno (-25 de energia).
+  Depois de disparar ela precisa de 3 turnos para recarregar
+  (ponto laranja = recarregando, vermelho = pronta).
+- O perseguidor te segue o tempo todo pelo menor caminho.
+- A saida esta trancada por uma porta de madeira. Encontre a
+  alavanca no canto inferior esquerdo para abri-la.
+
+Objetivo: puxar a alavanca, chegar ao portal e vencer o jogo!

@@ -1,0 +1,12 @@
+Setor 2 - Deposito Congelado
+
+Agora ha um robo patrulheiro (zumbi) vigiando os corredores.
+Ele vaga pelos corredores escolhendo caminhos ao acaso,
+sem voltar para tras (so volta num beco sem saida).
+
+- Gelo: voce desliza mais 3 casas na mesma direcao.
+- Teia (obstaculo intermediario): prende voce por 2 comandos.
+  Ao escapar, a teia se rompe, mas volta a crescer em 8 segundos.
+  Enquanto voce esta preso, os inimigos continuam se movendo!
+
+Objetivo: chegar ao portal no canto inferior direito.

@@ -1,0 +1,12 @@
+Setor 1 - Laboratorio de Energia
+
+O setor esta tomado por campos eletricos e focos de incendio.
+Nao ha robos inimigos aqui.
+
+- Fique longe das areas vermelhas dos campos eletricos.
+- Evite o fogo: cada passo nele custa energia.
+- Cuidado com as perolas do End (obstaculo basico):
+  pisar nelas te leva de volta ao inicio da fase.
+- Use as cenouras para recarregar a energia.
+
+Objetivo: chegar ao portal no canto inferior direito.
