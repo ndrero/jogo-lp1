@@ -365,6 +365,18 @@ int main(){
                 steve.coluna = 1;
                 foiPego = false;
             }
+        }else if(perdeu){
+            if(GetKeyPressed() !=0){
+                fase = 1;
+                carregarFase("fases/fase1.txt", campos, patrulheiros, perseguidores, numeroCampos, numeroPatrulheiros, numeroPerseguidores);
+                steve.energia = 100;
+                steve.vidas = 3;
+                steve.pontos = 0;
+                steve.linha = 1;
+                steve.coluna = 1;
+                steve.estaPreso = false;
+                perdeu = false;
+            }
         }
         else if(!venceu && !perdeu){
             int dl = 0, dc = 0;
