@@ -144,7 +144,10 @@ void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], Patrulh
         steve.pontos = steve.pontos + 10;
         mapa[steve.linha][steve.coluna] = GRAMA;   
     }
-
+    if(casa == CARVAO){
+        steve.pontos = steve.pontos + 1;
+        mapa[steve.linha][steve.coluna] = GRAMA;   
+    }
     if(casa == ESTACAO) {
         steve.energia = 100;
         mapa[steve.linha][steve.coluna] = GRAMA;
@@ -340,7 +343,8 @@ int main(){
     texturas[FOGO] = LoadTexture("blocks/fire.png");
     texturas[PERSEGUIDOR] = LoadTexture("blocks/creeper.png");
     texturas[GELO] = LoadTexture("blocks/ice.png");
-    texturas[DIAMANTE] = LoadTexture("blocks/diamond.png");    
+    texturas[DIAMANTE] = LoadTexture("blocks/diamond.png");
+    texturas[CARVAO] = LoadTexture("blocks/coal.png");    
     Texture2D texturaRobo = LoadTexture("blocks/steve.png");
     Texture2D texturaCoracao = LoadTexture("blocks/heart.png");
 
