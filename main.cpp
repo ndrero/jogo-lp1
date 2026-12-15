@@ -87,13 +87,15 @@ void desenharVidas(Texture2D coracao, int vidas){
     }
 }
 
-void desenharHUD(int energia){
+void desenharHUD(int energia, int pontos){
     int y = LINHAS * TAMANHO + 30; 
     DrawRectangle(145, y, 300, 20, LIGHTGRAY);
     DrawRectangle(145, y, 300 * energia / 100, 20, GREEN);
     DrawRectangleLines(145, y, 300, 20, BLACK);
     DrawText(TextFormat("Energia: %d%%", energia), 10, y, 20, BLACK);
+    DrawText(TextFormat("Pontos: %d", pontos), 470, y, 20, BLACK);
 }
+
 
 void desenharRobo(Texture2D textura, Robo &robo){
     Rectangle origem = {0, 0, (float)textura.width, (float)textura.height};
@@ -137,6 +139,11 @@ void desenharCampo(Texture2D textura, Campo &campo){
 void aplicarEfeito(Robo &steve, int &fase, bool &venceu, Campo campos[], Patrulheiro patrulheiros[],
     Perseguidor perseguidores[],  int &numeroCampos, int &numeroPatrulheiros, int &numeroPerseguidores){
     int casa = mapa[steve.linha][steve.coluna];
+    
+    if(casa == DIAMANTE){
+        steve.pontos = steve.pontos + 10;
+        mapa[steve.linha][steve.coluna] = GRAMA;   
+    }
 
     if(casa == ESTACAO) {
         steve.energia = 100;
@@ -417,7 +424,7 @@ int main(){
             mensagemRegras(texturas, regras);
         } else {
             desenharMapa(texturas);
-            desenharHUD(steve.energia);
+            desenharHUD(steve.energia, steve.pontos);
             desenharVidas(texturaCoracao, steve.vidas);
             for(int k = 0; k < numeroCampos; k++) desenharCampo(texturas[CAMPO], campos[k]);
             for(int k = 0; k < numeroPatrulheiros; k++) desenharPatrulheiro(texturas[PATRULHEIRO], patrulheiros[k]);
